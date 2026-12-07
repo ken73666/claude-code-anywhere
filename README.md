@@ -2,7 +2,7 @@
 
 > Practical, vendor-neutral guides and copy-paste configs for running Claude Code (and other terminal coding agents) 24/7 on a server, reaching it from your phone, and wiring it to your own API key or gateway.
 
-Last updated: 2026-11
+Last updated: 2026-12
 
 Claude Code is a terminal program: it runs where you start it. Close the laptop and the task stops. This repo collects what is needed to move it somewhere that stays on, keep sessions alive, reach them from a phone, and lock the box down. Everything here is plain Linux, `tmux`, `systemd`, and `ssh`. No account with any vendor is required to use it.
 
@@ -16,6 +16,7 @@ Facts about Anthropic's features (Remote Control, cloud sessions) come from Anth
 | Check on or steer a session from my phone | [02 Claude Code on your phone](guides/02-claude-code-on-your-phone.md) |
 | Stop sessions dying on SSH drops or reboots | [03 Keep sessions alive: tmux and systemd](guides/03-keep-sessions-alive-tmux-systemd.md) |
 | Use an API key, OpenRouter, or a company gateway | [04 API keys and gateways](guides/04-api-keys-and-gateways.md) |
+| Use DeepSeek, Kimi, GLM, or MiniMax, or fix a retired model name | [07 Third-party model providers](guides/07-third-party-model-providers.md) |
 | Harden a fresh server before putting credentials on it | [05 Server hardening checklist](guides/05-server-hardening-checklist.md) |
 | Reach the server only over a private network | [06 Private SSH with Tailscale](guides/06-private-ssh-with-tailscale.md) |
 | Just copy a working config | [templates/](templates/) |
@@ -40,6 +41,7 @@ Facts about Anthropic's features (Remote Control, cloud sessions) come from Anth
   - [04 API keys and gateways](guides/04-api-keys-and-gateways.md)
   - [05 Server hardening checklist](guides/05-server-hardening-checklist.md)
   - [06 Private SSH with Tailscale](guides/06-private-ssh-with-tailscale.md)
+  - [07 Third-party model providers](guides/07-third-party-model-providers.md)
 - [templates/](templates/) - configs you can copy as-is ([index with install locations](templates/README.md))
   - [`tmux.conf`](templates/tmux.conf), [`claude-session.sh`](templates/claude-session.sh)
   - [`claude-tmux.service`](templates/claude-tmux.service) (systemd user unit), [`claude-nightly.service`](templates/claude-nightly.service) and [`.timer`](templates/claude-nightly.timer)
@@ -82,7 +84,7 @@ Contributions are welcome, especially corrections. See [CONTRIBUTING.md](CONTRIB
 
 ## About / Maintainer
 
-This repo is maintained by the team behind [AlwaysAgent](https://alwaysagent.app), a hosted option in the "managed dedicated server" row above: a dedicated cloud Linux server with Claude Code and Codex preinstalled and a browser workspace. AlwaysAgent is not open for sign-ups yet; see the site for current status. It is an independent product and is not affiliated with Anthropic or OpenAI. The guides here work on any VPS and do not require it.
+This repo is maintained by the team behind [AlwaysAgent](https://alwaysagent.app), a site with guides and a free config generator for Claude Code and Codex ([how we test](https://alwaysagent.app/about)). We also have a hosted option in the "managed dedicated server" row above, which is not open for sign-ups. AlwaysAgent is independent and is not affiliated with Anthropic or OpenAI. Guides are written with AI assistance and checked against official documentation. The guides here work on any VPS and do not require it.
 
 ## License
 

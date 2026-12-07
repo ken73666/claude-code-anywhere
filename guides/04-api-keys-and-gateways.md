@@ -1,6 +1,6 @@
 # API keys and third-party gateways
 
-Last updated: 2026-11
+Last updated: 2026-12
 
 How to point Claude Code (and Codex CLI) at your own API key, a gateway, or OpenRouter, and how to check what is actually in effect. Variable behavior below is from Anthropic's Claude Code documentation as of November 2026; check it if something looks different on your version.
 
@@ -106,7 +106,7 @@ The script must print only the key to stdout and exit 0. A banner or log line br
 
 To pin models, use `ANTHROPIC_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL`, and `CLAUDE_CODE_SUBAGENT_MODEL`. `ANTHROPIC_SMALL_FAST_MODEL` is deprecated; use the Haiku variable. Model IDs change often and differ per provider. Copy them from your provider's current documentation rather than from a blog post. A `[1m]` suffix on a model ID selects a 1M context window where the model supports it.
 
-Some vendors publish an Anthropic-compatible endpoint and a Claude Code page in their docs (DeepSeek, Kimi/Moonshot, Zhipu GLM, Alibaba Model Studio, and MiniMax all do). Those endpoints are provided by the vendors, not by Anthropic. Use their docs for URLs and model names.
+Some vendors publish an Anthropic-compatible endpoint and a Claude Code page in their docs (DeepSeek, Kimi/Moonshot, Zhipu GLM, Alibaba Model Studio, and MiniMax all do). Those endpoints are provided by the vendors, not by Anthropic. Use their docs for URLs and model names, or start from the tables in [guide 07](07-third-party-model-providers.md).
 
 ## Codex CLI
 
