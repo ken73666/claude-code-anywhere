@@ -19,6 +19,7 @@ Facts about Anthropic's features (Remote Control, cloud sessions) come from Anth
 | Use DeepSeek, Kimi, GLM, or MiniMax, or fix a retired model name | [07 Third-party model providers](guides/07-third-party-model-providers.md) |
 | Harden a fresh server before putting credentials on it | [05 Server hardening checklist](guides/05-server-hardening-checklist.md) |
 | Reach the server only over a private network | [06 Private SSH with Tailscale](guides/06-private-ssh-with-tailscale.md) |
+| Generate a config for my provider | [tools/](tools/) (one HTML file, works offline) |
 | Just copy a working config | [templates/](templates/) |
 
 ### Decision tree
@@ -42,6 +43,7 @@ Facts about Anthropic's features (Remote Control, cloud sessions) come from Anth
   - [05 Server hardening checklist](guides/05-server-hardening-checklist.md)
   - [06 Private SSH with Tailscale](guides/06-private-ssh-with-tailscale.md)
   - [07 Third-party model providers](guides/07-third-party-model-providers.md)
+- [tools/](tools/) - offline config generator for Claude Code and Codex ([English](tools/config-generator.html), [中文](tools/config-generator.zh-CN.html))
 - [templates/](templates/) - configs you can copy as-is ([index with install locations](templates/README.md))
   - [`tmux.conf`](templates/tmux.conf), [`claude-session.sh`](templates/claude-session.sh)
   - [`claude-tmux.service`](templates/claude-tmux.service) (systemd user unit), [`claude-nightly.service`](templates/claude-nightly.service) and [`.timer`](templates/claude-nightly.timer)

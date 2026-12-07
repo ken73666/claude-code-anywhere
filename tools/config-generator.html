@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code and Codex config generator</title>
+<style>
+  :root { --panel-grad: linear-gradient(137deg, #111214 5%, #0C0D0F 76%); --gray-900: #1B1C1E; --gray-800: #2F3031; --gray-600: #6A6B6C; --gray-400: #9C9C9D; --gray-200: #CDCECE; --white: #fff; --red-main: #FF6363; --red-light: #FF7F7F; --inset-top: inset 0 1px 0 rgba(255,255,255,.1); --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #07080A; color: #E6E6E6; font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px; overflow-wrap: anywhere; }
+  h1 { font-size: 30px; line-height: 1.3; margin-bottom: 12px; color: #fff; } main > p { color: var(--gray-400); margin-bottom: 24px; } a { color: #fff; text-decoration-color: rgba(255,99,99,.55); text-underline-offset: 4px; }
+  ul { padding-left: 22px; } li { margin-bottom: 8px; }
+  .code { border: 1px solid var(--gray-900); border-radius: 12px; background: #0B0C0E; overflow: hidden; } .code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--gray-900); font: 12px var(--font-mono); color: var(--gray-400); }
+  .copy { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--gray-800); background: rgba(255,255,255,.05); color: var(--gray-200); cursor: pointer; } pre { padding: 16px; overflow-x: auto; font: 13.5px/1.65 var(--font-mono); overflow-wrap: normal; }
+</style>
+<style>
+  /* 配置生成器：沿用全站深色面板 + 红色描边选中态 */
+  .cfg { margin: 8px 0 32px; padding: 24px; border-radius: 16px; background: var(--panel-grad); border: 1px solid var(--gray-900); box-shadow: var(--inset-top); }
+  .cfg fieldset { border: 0; margin: 0 0 22px; min-width: 0; }
+  .cfg legend, .cfg .cfg-label { display: block; margin-bottom: 10px; color: var(--white); font-size: 15px; font-weight: 600; padding: 0; }
+  .cfg-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cfg-opts label { position: relative; cursor: pointer; }
+  .cfg-opts input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+  .cfg-opts span { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--gray-800); background: rgba(255,255,255,.03); color: var(--gray-200); font-size: 14px; transition: background .18s ease, border-color .18s ease, color .18s ease; }
+  .cfg-opts label:hover span { border-color: var(--gray-600); color: var(--white); }
+  .cfg-opts input:checked + span { border-color: rgba(255,99,99,.7); background: rgba(255,99,99,.14); color: var(--white); }
+  .cfg-opts input:focus-visible + span { outline: 2px solid var(--red-main); outline-offset: 2px; }
+  .cfg-field { margin-bottom: 22px; }
+  .cfg-field input { width: 100%; min-height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--gray-800); background: #0B0C0E; color: var(--white); font-family: var(--font-mono); font-size: 16px; }
+  .cfg-field input::placeholder { color: var(--gray-600); }
+  .cfg-field input:focus { outline: none; border-color: rgba(255,99,99,.7); }
+  .prose .cfg-hint { margin: 8px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--gray-400); }
+  .prose .cfg-hint.is-warn { color: var(--red-light); }
+  .cfg [hidden] { display: none !important; }
+  .cfg-out .code { margin: 12px 0 18px; }
+  .cfg-out ul { margin-bottom: 0; }
+  @media (max-width: 600px) { .cfg { padding: 18px 14px; } .cfg-opts span { padding: 0 13px; } }
+</style>
+</head>
+<body>
+<main class="prose">
+<h1>Claude Code and Codex config generator</h1>
+<p>Pick a tool and a provider, then copy the config. This file works offline: it makes no network requests and does not store your key.</p>
+<form class="cfg" id="cfg" data-home autocomplete="off">
+  <div class="cfg-in">
+  <fieldset><legend>Which tool are you setting up?</legend><div class="cfg-opts">
+      <label><input type="radio" name="tool" value="claude" checked><span>Claude Code</span></label>
+      <label><input type="radio" name="tool" value="codex"><span>Codex</span></label>
+  </div></fieldset>
+  <fieldset><legend>Which provider?</legend><div class="cfg-opts">
+      <label><input type="radio" name="provider" value="deepseek" checked><span>DeepSeek</span></label>
+      <label><input type="radio" name="provider" value="kimi"><span>Kimi</span></label>
+      <label><input type="radio" name="provider" value="glm"><span>GLM (Z.ai)</span></label>
+      <label><input type="radio" name="provider" value="minimax"><span>MiniMax</span></label>
+      <label><input type="radio" name="provider" value="openrouter"><span>OpenRouter</span></label>
+      <label><input type="radio" name="provider" value="relay"><span>Relay / other</span></label>
+  </div></fieldset>
+  <fieldset id="cfg-region" hidden><legend>Where did you create the key?</legend><div class="cfg-opts">
+      <label><input type="radio" name="region" value="intl" checked><span>International site</span></label>
+      <label><input type="radio" name="region" value="cn"><span>China site</span></label>
+  </div></fieldset>
+  <div id="cfg-relay" hidden>
+    <div class="cfg-field"><label class="cfg-label" for="cfg-base">Base URL</label><input id="cfg-base" type="url" inputmode="url" placeholder="https://" spellcheck="false" autocapitalize="off"><p class="cfg-hint is-warn" id="cfg-base-warn" role="status" hidden></p></div>
+    <div class="cfg-field"><label class="cfg-label" for="cfg-model">Model name</label><input id="cfg-model" type="text" spellcheck="false" autocapitalize="off"><p class="cfg-hint">Required for Codex. Optional for Claude Code; follow your provider’s instructions.</p></div>
+  </div>
+  <fieldset><legend>Your system</legend><div class="cfg-opts">
+      <label><input type="radio" name="os" value="unix" checked><span>Mac / Linux</span></label>
+      <label><input type="radio" name="os" value="win"><span>Windows</span></label>
+  </div></fieldset>
+  <div class="cfg-field"><label class="cfg-label" for="cfg-key">API Key</label><input id="cfg-key" type="text" placeholder="sk-..." spellcheck="false" autocapitalize="off" autocorrect="off" data-1p-ignore data-lpignore="true"><p class="cfg-hint is-warn" id="cfg-key-warn" role="status" hidden></p><p class="cfg-hint">Used only in your browser. It is never uploaded or saved. You can leave it blank and fill it in after copying. <a id="cfg-key-link" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">Get a key</a></p></div>
+  </div>
+  <div class="cfg-out">
+    <div class="cfg-label">Put this in the file below</div>
+    <div class="code"><div class="code-head"><span id="cfg-file">~/.claude/settings.json</span><button type="button" class="copy">Copy</button></div><pre><code id="cfg-code"></code></pre></div>
+    <div id="cfg-env" hidden><div class="cfg-label">Then set the key</div><div class="code"><div class="code-head"><span id="cfg-env-file"></span><button type="button" class="copy">Copy</button></div><pre><code id="cfg-env-code"></code></pre></div></div>
+    <div class="cfg-label">What to do next</div>
+    <ul id="cfg-notes"></ul>
+  </div>
+</form>
+<p>Provider data checked on 2026-12-07. Latest version: <a href="https://alwaysagent.app/claude-code-config-generator">alwaysagent.app</a>. MIT License.</p>
+</main>
+<script>
+(function () {
+  // 配置生成器：全部在浏览器里计算，不发任何请求，也不保存 Key
+  var zh = document.documentElement.lang.indexOf('zh') === 0;
+  var root = document.getElementById('cfg');
+  if (!root) return;
+  function t(a, b) { return zh ? a : b; }
+  function $(id) { return document.getElementById(id); }
+
+  // 各家配置（2026-12-07 对照官方文档）：claude=环境变量，codex=config.toml 的关键字段
+  var P = {
+    deepseek: {
+      key: { cn: 'https://platform.deepseek.com/api_keys' },
+      claude: { base: { cn: 'https://api.deepseek.com/anthropic' }, env: { ANTHROPIC_MODEL: 'deepseek-flash[1m]', ANTHROPIC_DEFAULT_OPUS_MODEL: 'deepseek-flash[1m]', ANTHROPIC_DEFAULT_SONNET_MODEL: 'deepseek-flash[1m]', ANTHROPIC_DEFAULT_HAIKU_MODEL: 'deepseek-flash', CLAUDE_CODE_SUBAGENT_MODEL: 'deepseek-flash', CLAUDE_CODE_EFFORT_LEVEL: 'max', CLAUDE_CODE_AUTO_COMPACT_WINDOW: '786432' } },
+      codex: { base: { cn: 'https://api.deepseek.com/' }, model: 'deepseek-flash', ctx: 1048576, catalog: 'https://api-docs.deepseek.com/zh-cn/quick_start/agent_integrations/codex' }
+    },
+    kimi: {
+      regions: true,
+      key: { cn: 'https://platform.kimi.com', intl: 'https://platform.kimi.ai' },
+      claude: { base: { cn: 'https://api.moonshot.cn/anthropic', intl: 'https://api.moonshot.ai/anthropic' }, env: { ANTHROPIC_MODEL: 'kimi-k3[1m]', ANTHROPIC_DEFAULT_OPUS_MODEL: 'kimi-k3[1m]', ANTHROPIC_DEFAULT_SONNET_MODEL: 'kimi-k3[1m]', ANTHROPIC_DEFAULT_HAIKU_MODEL: 'kimi-k3[1m]', ANTHROPIC_DEFAULT_FABLE_MODEL: 'kimi-k3[1m]', CLAUDE_CODE_SUBAGENT_MODEL: 'kimi-k3[1m]', CLAUDE_CODE_AUTO_COMPACT_WINDOW: '1000000', CLAUDE_CODE_EFFORT_LEVEL: 'max' } },
+      codex: { base: { cn: 'https://api.moonshot.cn/v1', intl: 'https://api.moonshot.ai/v1' }, model: 'kimi-k3.1-pro', ctx: 1048576, envKey: 'KIMI_API_KEY', expected: true }
+    },
+    glm: {
+      regions: true,
+      key: { cn: 'https://open.bigmodel.cn', intl: 'https://z.ai' },
+      claude: { base: { cn: 'https://open.bigmodel.cn/api/anthropic', intl: 'https://api.z.ai/api/anthropic' }, env: { ANTHROPIC_DEFAULT_OPUS_MODEL: 'glm-5.4[1m]', ANTHROPIC_DEFAULT_SONNET_MODEL: 'glm-5.4[1m]', ANTHROPIC_DEFAULT_HAIKU_MODEL: 'glm-5.3-flash[1m]', API_TIMEOUT_MS: '3000000' }, regionEnv: { cn: { ANTHROPIC_DEFAULT_FABLE_MODEL: 'glm-5.4[1m]', CLAUDE_CODE_AUTO_COMPACT_WINDOW: '512000' }, intl: { CLAUDE_CODE_AUTO_COMPACT_WINDOW: '1000000', CLAUDE_CODE_MAX_CONTEXT_TOKENS: '1000000' } } },
+      codex: { base: { cn: 'https://open.bigmodel.cn/api/v1', intl: 'https://api.z.ai/api/v1' }, model: 'glm-5.4', ctx: 512000, catalog: { cn: 'https://docs.bigmodel.cn/cn/coding-plan/tool/codex', intl: 'https://docs.z.ai/devpack/tool/codex' } }
+    },
+    minimax: {
+      regions: true,
+      key: { cn: 'https://platform.minimax.cn', intl: 'https://platform.minimax.io' },
+      claude: { base: { cn: 'https://api.minimax.cn/anthropic', intl: 'https://api.minimax.io/anthropic' }, env: { ANTHROPIC_MODEL: 'MiniMax-M4[1m]', ANTHROPIC_DEFAULT_OPUS_MODEL: 'MiniMax-M4[1m]', ANTHROPIC_DEFAULT_SONNET_MODEL: 'MiniMax-M4[1m]', ANTHROPIC_DEFAULT_HAIKU_MODEL: 'MiniMax-M4[1m]', CLAUDE_CODE_AUTO_COMPACT_WINDOW: '524288', CLAUDE_CODE_EFFORT_LEVEL: 'max' } },
+      codex: { base: { cn: 'https://api.minimax.cn/v1', intl: 'https://api.minimax.io/v1' }, model: 'MiniMax-M4', ctx: 524288, expected: true }
+    },
+    openrouter: {
+      key: { cn: 'https://openrouter.ai/settings/keys' },
+      claude: { base: { cn: 'https://openrouter.ai/api' }, env: { ANTHROPIC_API_KEY: '', CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY: '1' } },
+      codex: { base: { cn: 'https://openrouter.ai/api/v1' }, model: '~openai/gpt-sol-latest', envKey: 'OPENROUTER_API_KEY', authCommand: true }
+    },
+    relay: { custom: true }
+  };
+
+  function picked(name) { var el = root.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
+  function pick(name, value) { var el = root.querySelector('input[name="' + name + '"][value="' + value + '"]'); if (el) el.checked = true; }
+  function q(s) { return JSON.stringify(s); }                                   // JSON 和 TOML 基本字符串的转义写法相同
+  function sh(s) { return "'" + s.replace(/'/g, "'\\''") + "'"; }               // Bash/Zsh 单引号转义
+  function ps(s) { return "'" + s.replace(/'/g, "''") + "'"; }                  // PowerShell 单引号转义
+
+  function claudeConfig(p, region, base, key, model) {
+    // 生成 ~/.claude/settings.json
+    var env = { ANTHROPIC_BASE_URL: base, ANTHROPIC_AUTH_TOKEN: key }, k;
+    if (p.custom) {
+      if (model) ['ANTHROPIC_MODEL', 'ANTHROPIC_DEFAULT_OPUS_MODEL', 'ANTHROPIC_DEFAULT_SONNET_MODEL', 'ANTHROPIC_DEFAULT_HAIKU_MODEL', 'CLAUDE_CODE_SUBAGENT_MODEL'].forEach(function (n) { env[n] = model; });
+    } else {
+      for (k in p.claude.env) env[k] = p.claude.env[k];
+      var extra = (p.claude.regionEnv || {})[region] || {};
+      for (k in extra) env[k] = extra[k];
+    }
+    return JSON.stringify({ env: env }, null, 2);
+  }
+
+  function codexConfig(id, p, base, key, model, win) {
+    // 生成 ~/.codex/config.toml；顶层字段必须在第一个 [表] 之前
+    var c = p.codex || {}, L = ['model = ' + q(c.model || model), 'model_provider = ' + q(id)];
+    if (!c.envKey) L.push('forced_login_method = "api"');
+    if (c.ctx) L.push('model_context_window = ' + c.ctx);
+    L.push('', '[model_providers.' + id + ']', 'name = ' + q(id), 'base_url = ' + q(base), 'wire_api = "responses"');
+    if (c.authCommand) {
+      L.push('', '[model_providers.' + id + '.auth]');
+      if (win) L.push('command = "powershell"', 'args = ["-NoProfile", "-Command", "Write-Output $env:' + c.envKey + '"]');
+      else L.push('command = "sh"', 'args = ["-c", "echo $' + c.envKey + '"]');
+    } else if (c.envKey) L.push('env_key = ' + q(c.envKey));
+    else L.push('experimental_bearer_token = ' + q(key));
+    return L.join('\n');
+  }
+
+  function render() {
+    // 读取选择 → 更新表单显隐 → 写出配置和说明
+    var tool = picked('tool'), id = picked('provider'), os = picked('os'), p = P[id], win = os === 'win';
+    var region = p.regions ? picked('region') : 'cn', isClaude = tool === 'claude';
+    $('cfg-region').hidden = !p.regions;
+    $('cfg-relay').hidden = !p.custom;
+
+    var rawKey = $('cfg-key').value, key = rawKey.trim() || t('在这里填你的 API Key', 'YOUR_API_KEY');
+    var spec = p.custom ? null : (isClaude ? p.claude : p.codex);
+    var base = p.custom ? ($('cfg-base').value.trim().replace(/\/+$/, '') || 'https://' + t('你的中转站地址', 'your-relay.example.com')) : spec.base[region];
+    var model = p.custom ? $('cfg-model').value.trim() : '';
+
+    // Key 和地址的常见错误提示
+    var warnKey = /\s/.test(rawKey.trim()) ? t('Key 中间有空格或换行，可能没有复制完整。', 'The key contains a space or line break. It may not have been copied correctly.') : (/[^\x21-\x7e\s]/.test(rawKey) ? t('Key 里有中文或特殊符号，请重新复制。', 'The key contains unusual characters. Copy it again.') : '');
+    $('cfg-key-warn').textContent = warnKey; $('cfg-key-warn').hidden = !warnKey;
+    var warnBase = '';
+    if (p.custom && $('cfg-base').value.trim()) {
+      if (!/^https?:\/\//.test(base)) warnBase = t('地址要以 https:// 开头。', 'The URL must start with https://.');
+      else if (/\/(chat\/completions|responses|messages)$/.test(base)) warnBase = t('这里填基础地址，不要带最后的接口路径。', 'Enter the base URL without the final endpoint path.');
+      else if (isClaude && /\/v1$/.test(base)) warnBase = t('Claude Code 会自动加上 /v1/messages，地址结尾一般不要写 /v1。', 'Claude Code adds /v1/messages itself, so the URL usually should not end in /v1.');
+    }
+    $('cfg-base-warn').textContent = warnBase; $('cfg-base-warn').hidden = !warnBase;
+
+    // 主配置文件
+    var dir = win ? '%USERPROFILE%\\' : '~/', sep = win ? '\\' : '/';
+    var file = dir + (isClaude ? '.claude' + sep + 'settings.json' : '.codex' + sep + 'config.toml');
+    $('cfg-file').textContent = file;
+    $('cfg-code').textContent = isClaude ? claudeConfig(p, region, base, key, model) : codexConfig(id, p, base, key, model || t('填中转站支持的模型名', 'MODEL_NAME_FROM_YOUR_RELAY'), win);
+
+    // 有的服务商让 Codex 从环境变量读 Key，需要多一条命令
+    var envKey = !isClaude && !p.custom && p.codex.envKey;
+    $('cfg-env').hidden = !envKey;
+    if (envKey) {
+      $('cfg-env-file').textContent = win ? 'PowerShell' : t('终端', 'Terminal');
+      $('cfg-env-code').textContent = win ? '[Environment]::SetEnvironmentVariable(' + ps(envKey) + ', ' + ps(key) + ", 'User')" : 'export ' + envKey + '=' + sh(key);
+    }
+
+    // 使用说明
+    var N = [];
+    N.push(t('打开上面的文件，没有就新建。已有内容时先备份，再把这些字段合并进去，不要整个覆盖。', 'Open the file above, or create it. If it already has content, back it up and merge these fields instead of replacing the whole file.'));
+    if (!isClaude) N.push(t('开头几行要放在文件最上面，也就是第一个方括号之前。', 'Keep the first lines at the very top of the file, before the first [table].'));
+    if (envKey) N.push(win ? t('在 PowerShell 里执行设置 Key 的命令，然后重新打开终端和 Codex。', 'Run the key command in PowerShell, then reopen your terminal and Codex.') : t('export 只对当前终端有效。想长期使用，把这一行加进 ~/.zshrc 或 ~/.bashrc。', 'The export lasts for the current terminal only. Add the line to ~/.zshrc or ~/.bashrc to keep it.'));
+    N.push(isClaude ? t('重新打开 claude，输入 /status，确认 Anthropic base URL 是 ', 'Restart claude, type /status, and check that Anthropic base URL is ') + base + t('。', '.') : t('重新打开 codex，确认启动信息里的 model 是上面的模型名。', 'Restart codex and check that the model shown at startup matches the one above.'));
+    if (isClaude) N.push(t('以前登录过 Claude 账号的话，先执行 /logout，避免凭据冲突。', 'If you signed in to a Claude account before, run /logout first to avoid a credential conflict.'));
+    if (p.custom && !isClaude) N.push(t('中转站必须支持 Responses 接口（/responses）。只支持 Chat Completions 的不能直接用。', 'The relay must support the Responses API (/responses). One that only offers Chat Completions will not work directly.'));
+    // 实测：智谱的 Key 不对时，Codex 不报 401，只显示连接中断
+    if (id === 'glm' && !isClaude) N.push(t('如果一直 Reconnecting，最后提示 stream disconnected，先检查 Key 和站点有没有选对。', 'If Codex keeps reconnecting and ends with "stream disconnected", check the key and the site you selected first.'));
+    var list = $('cfg-notes'); list.textContent = '';
+    N.forEach(function (s) { var li = document.createElement('li'); li.textContent = s; list.appendChild(li); });
+    var cat = !isClaude && p.codex && p.codex.catalog;
+    if (cat || (!isClaude && p.codex && p.codex.expected)) {
+      var li = document.createElement('li');
+      li.appendChild(document.createTextNode(t('启动时可能提示 Model metadata not found。', 'Codex may warn "Model metadata not found" at startup. ')));
+      if (cat) {
+        li.appendChild(document.createTextNode(t('基本配置不受影响，但想要完整的模型能力，还要按', 'The basic setup still loads, but for full model capabilities also add the models.json file from the ')));
+        var a = document.createElement('a'); a.href = typeof cat === 'string' ? (zh ? cat : cat.replace('/zh-cn/', '/')) : cat[region]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('官方文档', 'official guide');
+        li.appendChild(a); li.appendChild(document.createTextNode(t('添加 models.json。', '.')));
+      } else li.appendChild(document.createTextNode(t('这是因为模型不在 Codex 的内置列表里，上面已经设置了上下文长度。', 'The model is not in Codex\'s built-in list; the context window is already set above.')));
+      list.appendChild(li);
+    }
+
+    // 获取 Key 的入口
+    var link = $('cfg-key-link'); link.hidden = !!p.custom;
+    if (!p.custom) link.href = p.key[region];
+
+    // 地址栏只记录选项，方便分享；不含 Key、自定义地址和模型名
+    if (root.hasAttribute('data-home')) return;   // 首页保持干净网址
+    var qs = 'tool=' + tool + '&provider=' + id + (p.regions ? '&region=' + region : '');
+    try { history.replaceState(null, '', location.pathname + '?' + qs + location.hash); } catch (e) {}
+  }
+
+  // 初始选项：按网址参数，其次按语言和系统
+  var u = new URLSearchParams(location.search);
+  pick('tool', u.get('tool') || root.dataset.tool || 'claude'); pick('provider', u.get('provider') || root.dataset.provider || 'deepseek');
+  pick('region', u.get('region') || (zh ? 'cn' : 'intl')); pick('os', /Windows/.test(navigator.userAgent) ? 'win' : 'unix');
+  root.addEventListener('input', render); root.addEventListener('change', render);
+  root.addEventListener('submit', function (e) { e.preventDefault(); });
+  render();
+})();
+</script>
+<script>
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('.copy'); if (!btn) return;
+  var code = btn.closest('.code').querySelector('code'), old = btn.getAttribute('data-old') || btn.textContent; btn.setAttribute('data-old', old);
+  function done() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = old; }, 1800); }
+  function fallback() { var r = document.createRange(), s = getSelection(); r.selectNodeContents(code); s.removeAllRanges(); s.addRange(r); if (document.execCommand('copy')) done(); }
+  if (navigator.clipboard) navigator.clipboard.writeText(code.textContent).then(done, fallback); else fallback();
+});
+</script>
+</body>
+</html>

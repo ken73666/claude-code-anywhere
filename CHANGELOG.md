@@ -10,6 +10,7 @@ All notable changes to this repo.
 - templates/README.md with install locations.
 - Docker published-port checks in guide 05, a distribution note in guide 01, and links to official documentation in guides 02 and 04.
 - Guide 07: third-party model providers, with base URLs for Claude Code and Codex, model names, and retired names.
+- tools/: offline config generator for Claude Code and Codex, in English and Chinese.
 
 ## [0.1.0] - 2026-11-20
 

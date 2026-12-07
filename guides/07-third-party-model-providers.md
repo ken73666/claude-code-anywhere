@@ -93,7 +93,7 @@ If a config that used to work now reports an unknown model, look for these:
 
 Both are free and maintained by the same team as this repo:
 
-- [Config generator](https://alwaysagent.app/claude-code-config-generator): builds the two files above in your browser. The key is not uploaded.
+- [Config generator](https://alwaysagent.app/claude-code-config-generator): builds the two files above in your browser. The key is not uploaded. There is also an [offline copy](../tools/) in this repo.
 - [Model changelog](https://alwaysagent.app/claude-code-api-changelog): dated list of renamed and retired models, with vendor links.
 
 ## Official documentation
